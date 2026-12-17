@@ -11,3 +11,4 @@ workdir/
 .terraform/
 *.tfstate*
 *.tfplan
+eval/results/*/

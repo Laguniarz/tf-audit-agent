@@ -28,6 +28,10 @@ class CmdResult:
 def run(cmd: list[str], cwd: Path, timeout: int | None = None) -> CmdResult:
     env = {k: v for k, v in os.environ.items() if k not in _SECRET_ENV}
     env.setdefault("CHECKPOINT_DISABLE", "1")
+    # wspólny cache providerów: każda kopia robocza robi terraform init, a provider AWS ma ~700 MB
+    cache = Path(env.get("TF_PLUGIN_CACHE_DIR") or Path.home() / ".terraform.d" / "plugin-cache")
+    cache.mkdir(parents=True, exist_ok=True)
+    env["TF_PLUGIN_CACHE_DIR"] = str(cache)
     env["TF_IN_AUTOMATION"] = "1"
     try:
         p = subprocess.run(

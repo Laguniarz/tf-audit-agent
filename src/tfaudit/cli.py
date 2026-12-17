@@ -18,7 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-findings", type=int, help="ile problemów naprawiać (domyślnie 6)")
     p.add_argument("--open-pr", action="store_true", help="wypchnij gałąź z poprawkami i otwórz szkic PR")
     p.add_argument("--comment-pr", type=int, metavar="NR", help="wstaw lub zaktualizuj komentarz-recenzję w PR")
-    p.add_argument("--report", type=Path, help="zapisz raport HTML (od etapu 5)")
+    p.add_argument("--report", type=Path, help="gdzie zapisać raport HTML (domyślnie runs/.../raport.html)")
     args = p.parse_args(argv)
 
     if args.tf_dir is None:
@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     from .agent import run_audit  # import po ustawieniu zmiennych: settings czyta je przy imporcie
 
     run_audit(args.tf_dir.resolve(), model=args.model, demo=args.demo,
-              open_pr=args.open_pr, comment_pr=args.comment_pr)
+              open_pr=args.open_pr, comment_pr=args.comment_pr, report_path=args.report)
     return 0
 
 

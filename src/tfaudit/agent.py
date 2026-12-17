@@ -79,17 +79,20 @@ class AgentError(RuntimeError):
 
 class Agent:
     def __init__(self, client, tf_dir: Path, model: str | None = None, use_plan: bool | None = None,
-                 out_dir: Path | None = None, max_findings: int | None = None):
+                 out_dir: Path | None = None, max_findings: int | None = None, prompt: str | None = None):
         self.client = client
         self.model = model or settings.model
         self.use_plan = settings.use_plan if use_plan is None else use_plan
         self.max_findings = max_findings or settings.max_findings
+        self.prompt = prompt or prompts.PROMPT_VERSION
+        if self.prompt not in prompts.VERSIONS:
+            raise ValueError(f"nieznana wersja promptu: {self.prompt}")
         self.ws = Workspace(tf_dir)
         stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
         self.out_dir = out_dir or RUNS_DIR / f"{stamp}-{tf_dir.name}"
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.trace = (self.out_dir / "trace.jsonl").open("a", encoding="utf-8")
-        self.report = AuditReport(tf_dir=str(tf_dir), model=self.model)
+        self.report = AuditReport(tf_dir=str(tf_dir), model=self.model, prompt=self.prompt)
         self.tools = [t for t in TOOLS if self.use_plan or t["name"] != "terraform_plan"]
         self.original: dict[str, str] = {}
 
@@ -152,7 +155,7 @@ class Agent:
         user = (f"<terraform>\n{files}\n</terraform>\n\n"
                 f"<scan>\n{json.dumps(scan, ensure_ascii=False, indent=1)}\n</scan>\n\n"
                 f"<costs>\n{json.dumps(costs, ensure_ascii=False, indent=1)}\n</costs>")
-        system = prompts.TRIAGE_SYSTEM.format(max_findings=self.max_findings)
+        system = prompts.triage_system(self.max_findings, self.prompt)
         messages: list = [{"role": "user", "content": user}]
         schema = strict_schema(TriageOut)
 
@@ -258,8 +261,7 @@ class Agent:
         before = self.ws.snapshot()
         issues_before = scanner.scan_issues(self.ws.path)
         cost_before = self.current_costs()
-        plan_line = prompts.PLAN_LINE_ON if self.use_plan else prompts.PLAN_LINE_OFF
-        system = prompts.FIX_SYSTEM.format(plan_line=plan_line)
+        system = prompts.fix_system(self.use_plan, self.prompt)
         messages: list = [{"role": "user", "content":
                            f"<finding>\n{finding.model_dump_json(indent=1)}\n</finding>"}]
         budget = [settings.max_agent_steps]
@@ -271,6 +273,7 @@ class Agent:
             for attempt in range(1, settings.max_fix_attempts + 1):
                 result.attempts = attempt
                 summary = self._tool_loop(system, messages, finding.id, budget)
+                terraform.fmt(self.ws.path)  # formatowanie robi kod, nie model: równy diff w PR
                 v = self.verify(finding, before, issues_before, cost_before)
                 self.log("verify", finding=finding.id, attempt=attempt, ok=v.ok, problems=v.problems)
                 if v.ok:
@@ -330,17 +333,26 @@ class Agent:
 
 
 def run_audit(tf_dir: Path, model: str | None = None, demo: bool = False,
-              open_pr: bool = False, comment_pr: int | None = None) -> AuditReport:
+              open_pr: bool = False, comment_pr: int | None = None, report_path: Path | None = None) -> AuditReport:
     if demo:
-        raise NotImplementedError("tryb demo powstaje w etapie 5")
-    import anthropic
+        from .demo import DEMO_MODEL, DemoClient
 
-    agent = Agent(anthropic.Anthropic(), tf_dir, model=model)
+        agent = Agent(DemoClient(), tf_dir, model=DEMO_MODEL, use_plan=False)
+        print("TRYB DEMO: odpowiedzi modelu są nagrane, skan, edycje, validate i koszty działają naprawdę.")
+    else:
+        import anthropic
+
+        agent = Agent(anthropic.Anthropic(), tf_dir, model=model)
     print(f"Audyt {tf_dir} | model {agent.model} | plan: {'tak' if agent.use_plan else 'nie'}")
     report = agent.run()
     ready = [f for f in report.fixes if f.status == "ready"]
     print(f"\nGotowe do PR: {len(ready)}/{len(report.fixes)} | koszt audytu {report.cost_usd} USD "
           f"| {report.duration_s} s\nWyniki: {agent.out_dir}")
+
+    from .report_html import write_html
+
+    html = write_html(report, report_path or agent.out_dir / "raport.html", tf_dir.name)
+    print(f"Raport dla szefa: {html}")
 
     if open_pr or comment_pr:
         from . import github

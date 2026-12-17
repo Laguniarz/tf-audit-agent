@@ -43,6 +43,11 @@ def validate(tf_dir: Path) -> dict:
     return {"ok": bool(out.get("valid")), "errors": errors}
 
 
+def fmt(tf_dir: Path) -> bool:
+    """terraform fmt: wyrównuje formatowanie po edycji modelu. Błąd składni zgłosi potem validate."""
+    return run(["terraform", "fmt", "-no-color", "-list=false"], cwd=tf_dir).ok
+
+
 def summarize_plan(plan: dict) -> dict:
     """Z `terraform show -json` robi krótkie podsumowanie dla modelu i reguł."""
     counts: Counter[str] = Counter()

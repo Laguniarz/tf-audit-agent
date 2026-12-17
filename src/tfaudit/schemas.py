@@ -75,6 +75,7 @@ class FixResult(BaseModel):
 class AuditReport(BaseModel):
     tf_dir: str
     model: str
+    prompt: str = "v1"
     findings: list[Finding] = Field(default_factory=list)
     fixes: list[FixResult] = Field(default_factory=list)
     input_tokens: int = 0
