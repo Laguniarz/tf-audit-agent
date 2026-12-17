@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import difflib
+import re
 import shutil
 from pathlib import Path
 
@@ -13,6 +14,26 @@ _IGNORE = shutil.ignore_patterns(".git", ".terraform", "*.tfstate*", "*.tfplan",
 EDITABLE = (".tf", ".tfvars")
 MAX_FILE_BYTES = 200_000
 
+# Konstrukcje, które przy terraform init/plan uruchamiają cudzy kod, pobierają kod z sieci albo
+# czytają pliki spoza repo. Model nie może ich DOPISAĆ (np. po prompt injection w komentarzu),
+# bo plan idzie z poświadczeniami AWS, a w CI obok leży token GitHuba.
+FORBIDDEN = {
+    'data "external"': re.compile(r'data\s+"external"'),
+    'data "http"': re.compile(r'data\s+"http"'),
+    "provisioner": re.compile(r'\bprovisioner\s+"'),
+    "module": re.compile(r'\bmodule\s+"'),
+    "source =": re.compile(r'\bsource\s*='),
+    "provider": re.compile(r'\bprovider\s+"'),
+    "terraform {}": re.compile(r'\bterraform\s*\{'),
+    "backend": re.compile(r'\bbackend\s+"'),
+    "file()/templatefile()": re.compile(r'\b(file|filebase64|filesha\w*|filemd5|templatefile|fileset)\s*\('),
+}
+
+
+def forbidden_added(old: str, new: str) -> list[str]:
+    """Nazwy niebezpiecznych konstrukcji, których w nowej wersji pliku jest więcej niż w starej."""
+    return [name for name, rx in FORBIDDEN.items() if len(rx.findall(new)) > len(rx.findall(old))]
+
 
 class Workspace:
     def __init__(self, source: Path, base: Path = WORKDIR):
@@ -22,7 +43,9 @@ class Workspace:
         def ignore(directory: str, names: list[str]) -> set[str]:
             skipped = set(_IGNORE(directory, names))
             # katalog roboczy może leżeć wewnątrz audytowanego repo (np. w CI): nie kopiujemy go w siebie
-            return skipped | {n for n in names if (Path(directory) / n).resolve() == base.resolve()}
+            skipped |= {n for n in names if (Path(directory) / n).resolve() == base.resolve()}
+            # dowiązania symboliczne pomijamy: copytree skopiowałby TREŚĆ celu, np. ~/.aws/credentials
+            return skipped | {n for n in names if (Path(directory) / n).is_symlink()}
 
         shutil.copytree(self.source, self.path, ignore=ignore)
         self.state_dir = self.path / ".tfaudit"
@@ -55,6 +78,11 @@ class Workspace:
                 "Skopiuj go z read_file (bez numerów linii) i dodaj więcej kontekstu."
             )
         new_text = text.replace(old, new, 1)
+        if bad := forbidden_added(text, new_text):
+            raise ValueError(
+                f"niedozwolona zmiana: dopisanie {', '.join(bad)}. Agent nie może dodawać providerów, "
+                "modułów, źródeł danych uruchamiających kod ani czytania plików. Popraw problem inaczej."
+            )
         if len(new_text.encode()) > MAX_FILE_BYTES:
             raise ValueError("plik po zmianie byłby za duży")
         p.write_text(new_text, encoding="utf-8")
