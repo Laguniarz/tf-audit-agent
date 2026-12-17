@@ -9,7 +9,7 @@ Agent AI, który robi audyt infrastruktury AWS zapisanej w Terraformie, sam pisz
 
 ![Demo](demo/demo.gif)
 
-**Raport dla szefa** (jeden plik HTML, bez żargonu):
+**Raport dla szefa** (jeden plik HTML):
 
 ![Raport HTML](demo/raport.png)
 
