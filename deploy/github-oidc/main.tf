@@ -28,6 +28,12 @@ variable "region" {
   default = "eu-central-1"
 }
 
+variable "sub_prefix" {
+  type        = string
+  default     = null
+  description = "Prefiks claimu sub, gdy repo używa niezmiennych ID (gh api repos/OWNER/REPO/actions/oidc/customization/sub)"
+}
+
 variable "github_repo" {
   type        = string
   description = "Repo, które może przyjąć rolę, w formacie owner/name"
@@ -72,8 +78,8 @@ data "aws_iam_policy_document" "trust" {
       test     = "StringLike"
       variable = "${local.oidc_url}:sub"
       values = [
-        "repo:${var.github_repo}:pull_request",
-        "repo:${var.github_repo}:ref:refs/heads/main",
+        "${coalesce(var.sub_prefix, "repo:${var.github_repo}")}:pull_request",
+        "${coalesce(var.sub_prefix, "repo:${var.github_repo}")}:ref:refs/heads/main",
       ]
     }
   }
