@@ -9,6 +9,10 @@ Agent AI, który robi audyt infrastruktury AWS zapisanej w Terraformie, sam pisz
 
 ![Demo](demo/demo.gif)
 
+**Raport dla szefa** (jeden plik HTML, bez żargonu):
+
+![Raport HTML](demo/raport.png)
+
 ## Problem
 
 Mała firma, infrastruktura w AWS opisana w Terraformie, jeden człowiek od wszystkiego. Nikt nie ma
