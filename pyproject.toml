@@ -1,0 +1,36 @@
+[project]
+name = "tfaudit"
+version = "0.1.0"
+description = "Agent AI, który audytuje Terraform pod kątem bezpieczeństwa i kosztów i proponuje poprawki jako szkic PR"
+requires-python = ">=3.12"
+dependencies = [
+  "anthropic>=2.22",  # beta fallbacks, cache_control, output_config
+  "pydantic>=2.9",
+  "python-dotenv>=1.0",
+  "checkov>=3.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+tfaudit = "tfaudit.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tfaudit = ["data/*.json"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: wymaga klucza API, terraform i AWS (pomijane w CI)"]
+addopts = "-m 'not live'"

@@ -1,0 +1,7 @@
+.env
+.git
+.venv
+runs
+workdir
+**/__pycache__
+**/.terraform

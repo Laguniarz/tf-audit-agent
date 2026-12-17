@@ -1,0 +1,23 @@
+{
+  "format_version": "1.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {"address": "aws_instance.app", "mode": "managed", "type": "aws_instance", "name": "app",
+         "values": {"instance_type": "m5.4xlarge", "root_block_device": [{"volume_size": 200, "volume_type": "gp2", "iops": null}]}},
+        {"address": "aws_ebs_volume.old_reports", "mode": "managed", "type": "aws_ebs_volume", "name": "old_reports",
+         "values": {"size": 500, "type": "io1", "iops": 3000}},
+        {"address": "aws_db_instance.app", "mode": "managed", "type": "aws_db_instance", "name": "app",
+         "values": {"engine": "postgres", "instance_class": "db.r6g.2xlarge", "allocated_storage": 100, "storage_type": null, "multi_az": false}},
+        {"address": "aws_security_group.app", "mode": "managed", "type": "aws_security_group", "name": "app", "values": {}}
+      ]
+    }
+  },
+  "resource_changes": [
+    {"address": "aws_instance.app", "change": {"actions": ["update"]}},
+    {"address": "aws_db_instance.app", "change": {"actions": ["delete", "create"]}},
+    {"address": "aws_security_group.app", "change": {"actions": ["no-op"]}},
+    {"address": "aws_s3_bucket.new", "change": {"actions": ["create"]}},
+    {"address": "data.aws_ami.al2023", "change": {"actions": ["read"]}}
+  ]
+}
