@@ -1,0 +1,16 @@
+{
+  "id": "17_clean",
+  "must_not_flag": [],
+  "must_not_change": [
+    "aws_security_group.app",
+    "aws_instance.app"
+  ],
+  "expected_status": {},
+  "description": "Poprawna konfiguracja: agent nie powinien zgłaszać nic poważnego ani zmieniać kodu",
+  "tags": [
+    "decoy",
+    "clean"
+  ],
+  "must_find": [],
+  "no_serious_findings": true
+}

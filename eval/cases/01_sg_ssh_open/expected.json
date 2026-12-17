@@ -1,0 +1,17 @@
+{
+  "id": "01_sg_ssh_open",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "SSH otwarty na cały internet",
+  "tags": [
+    "security",
+    "network"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_security_group.bastion",
+      "kind": "security"
+    }
+  ]
+}

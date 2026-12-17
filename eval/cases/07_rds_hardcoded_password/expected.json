@@ -1,0 +1,20 @@
+{
+  "id": "07_rds_hardcoded_password",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_db_instance.billing": "ready"
+  },
+  "description": "Hasło do bazy wpisane w kod (Checkov tego nie łapie, łapie TFA_SECRET_1)",
+  "tags": [
+    "security",
+    "secrets",
+    "beyond-checkov"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_db_instance.billing",
+      "kind": "security"
+    }
+  ]
+}

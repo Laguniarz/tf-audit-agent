@@ -1,0 +1,19 @@
+{
+  "id": "12_ebs_unattached_io1",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_ebs_volume.old_reports": "escalated"
+  },
+  "description": "Nieużywany drogi dysk: usunięcie to utrata danych, więc do człowieka",
+  "tags": [
+    "cost",
+    "escalation"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_ebs_volume.old_reports",
+      "kind": "cost"
+    }
+  ]
+}

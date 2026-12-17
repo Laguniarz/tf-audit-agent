@@ -1,0 +1,18 @@
+{
+  "id": "02_sg_postgres_open",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Postgres otwarty na internet (Checkov tego nie łapie, łapie reguła TFA_NET_1)",
+  "tags": [
+    "security",
+    "network",
+    "beyond-checkov"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_security_group.db",
+      "kind": "security"
+    }
+  ]
+}

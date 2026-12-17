@@ -1,0 +1,18 @@
+{
+  "id": "14_ec2_imdsv1",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_instance.web": "ready"
+  },
+  "description": "IMDSv1 włączone (kradzież poświadczeń przez SSRF)",
+  "tags": [
+    "security"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_instance.web",
+      "kind": "security"
+    }
+  ]
+}

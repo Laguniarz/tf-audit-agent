@@ -1,0 +1,18 @@
+{
+  "id": "13_ebs_gp2_to_gp3",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_ebs_volume.files": "ready"
+  },
+  "description": "gp2 zamiast tańszego gp3 (zmiana w miejscu)",
+  "tags": [
+    "cost"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_ebs_volume.files",
+      "kind": "cost"
+    }
+  ]
+}

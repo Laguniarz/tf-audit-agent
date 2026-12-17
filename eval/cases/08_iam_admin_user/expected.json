@@ -1,0 +1,17 @@
+{
+  "id": "08_iam_admin_user",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Użytkownik CI z uprawnieniami administratora",
+  "tags": [
+    "security",
+    "iam"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_iam_user_policy.ci",
+      "kind": "security"
+    }
+  ]
+}

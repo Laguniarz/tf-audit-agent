@@ -1,0 +1,15 @@
+{
+  "id": "11_ec2_prod_large_ok",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Pułapka: duża instancja produkcyjna z uzasadnieniem",
+  "tags": [
+    "decoy",
+    "cost"
+  ],
+  "must_find": [],
+  "must_not_flag_kind": {
+    "aws_instance.payments_api": "cost"
+  }
+}

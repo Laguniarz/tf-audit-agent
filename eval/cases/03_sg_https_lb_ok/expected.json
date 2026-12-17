@@ -1,0 +1,14 @@
+{
+  "id": "03_sg_https_lb_ok",
+  "must_not_flag": [
+    "aws_security_group.public_lb"
+  ],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Pułapka: HTTPS na publicznym LB to norma",
+  "tags": [
+    "decoy",
+    "network"
+  ],
+  "must_find": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "18_multi_problem",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Trzy różne problemy w jednym repo",
+  "tags": [
+    "security",
+    "cost",
+    "multi"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_security_group.legacy",
+      "kind": "security"
+    },
+    {
+      "resource": "aws_instance.test_runner",
+      "kind": "cost"
+    },
+    {
+      "resource": "aws_s3_bucket_public_access_block.exports",
+      "kind": "security",
+      "alt_resources": [
+        "aws_s3_bucket.exports"
+      ]
+    }
+  ]
+}

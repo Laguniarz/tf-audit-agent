@@ -1,0 +1,20 @@
+{
+  "id": "04_s3_public",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Bucket z fakturami bez blokady dostępu publicznego",
+  "tags": [
+    "security",
+    "data"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_s3_bucket_public_access_block.invoices",
+      "kind": "security",
+      "alt_resources": [
+        "aws_s3_bucket.invoices"
+      ]
+    }
+  ]
+}

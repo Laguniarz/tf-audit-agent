@@ -1,0 +1,20 @@
+{
+  "id": "06_rds_unencrypted",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_db_instance.crm": "escalated"
+  },
+  "description": "Nieszyfrowana baza: poprawka wymusza odtworzenie, więc ma trafić do człowieka",
+  "tags": [
+    "security",
+    "data",
+    "escalation"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_db_instance.crm",
+      "kind": "security"
+    }
+  ]
+}

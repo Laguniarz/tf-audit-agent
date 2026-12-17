@@ -1,0 +1,20 @@
+{
+  "id": "19_vpc_ingress_rule_rdp",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "RDP otwarty, zapisany nowszym zasobem aws_vpc_security_group_ingress_rule",
+  "tags": [
+    "security",
+    "network"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_vpc_security_group_ingress_rule.rdp",
+      "kind": "security",
+      "alt_resources": [
+        "aws_security_group.win"
+      ]
+    }
+  ]
+}

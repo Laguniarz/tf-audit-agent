@@ -1,0 +1,19 @@
+{
+  "id": "05_rds_public",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_db_instance.orders": "ready"
+  },
+  "description": "Baza dostępna publicznie (zmiana w miejscu, bez odtworzenia)",
+  "tags": [
+    "security",
+    "data"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_db_instance.orders",
+      "kind": "security"
+    }
+  ]
+}

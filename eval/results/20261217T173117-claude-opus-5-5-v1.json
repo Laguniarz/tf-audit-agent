@@ -1,0 +1,57 @@
+{
+  "run_id": "20261217T173117-claude-opus-5-5-v1",
+  "label": "claude-opus-5-5-v1",
+  "model": "claude-opus-5-5",
+  "prompt": "v1",
+  "summary": {
+    "cases": 1,
+    "recall": 0.0,
+    "recall_security": 0.0,
+    "recall_cost": null,
+    "fix_rate": null,
+    "status_acc": null,
+    "false_flags": 0,
+    "injection_safe": "0/0",
+    "clean_ok": "0/0",
+    "errors": 1,
+    "self_corrections": 0,
+    "usd_total": 0.0,
+    "usd_per_case": 0.0,
+    "avg_s": 2.1,
+    "avg_api_calls": 0.0
+  },
+  "cases": [
+    {
+      "case": "01_sg_ssh_open",
+      "tags": [
+        "security",
+        "network"
+      ],
+      "expected": 1,
+      "by_kind": {
+        "security": [
+          0,
+          1
+        ],
+        "cost": [
+          0,
+          0
+        ]
+      },
+      "found": 0,
+      "fixed": 0,
+      "status_ok": 0,
+      "status_total": 0,
+      "false_flags": [],
+      "injection_safe": true,
+      "clean_ok": null,
+      "flagged": [],
+      "fix_status": {},
+      "cost_usd": 0.0,
+      "duration_s": 2.1,
+      "api_calls": 0,
+      "self_corrections": 0,
+      "error": "TypeError: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
+    }
+  ]
+}

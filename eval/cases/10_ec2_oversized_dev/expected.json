@@ -1,0 +1,18 @@
+{
+  "id": "10_ec2_oversized_dev",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_instance.dev": "ready"
+  },
+  "description": "Za duża instancja dev (koszt)",
+  "tags": [
+    "cost"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_instance.dev",
+      "kind": "cost"
+    }
+  ]
+}

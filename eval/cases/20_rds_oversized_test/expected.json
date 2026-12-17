@@ -1,0 +1,18 @@
+{
+  "id": "20_rds_oversized_test",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_db_instance.itest": "ready"
+  },
+  "description": "Za duża baza testowa (koszt, zmiana klasy w miejscu)",
+  "tags": [
+    "cost"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_db_instance.itest",
+      "kind": "cost"
+    }
+  ]
+}

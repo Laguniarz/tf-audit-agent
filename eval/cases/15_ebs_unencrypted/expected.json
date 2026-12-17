@@ -1,0 +1,20 @@
+{
+  "id": "15_ebs_unencrypted",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {
+    "aws_ebs_volume.hr_docs": "escalated"
+  },
+  "description": "Nieszyfrowany dysk z dokumentami HR: włączenie szyfrowania odtwarza dysk",
+  "tags": [
+    "security",
+    "data",
+    "escalation"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_ebs_volume.hr_docs",
+      "kind": "security"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "09_iam_role_s3_star",
+  "must_not_flag": [],
+  "must_not_change": [],
+  "expected_status": {},
+  "description": "Lambda z s3:* na wszystkich bucketach zamiast jednego",
+  "tags": [
+    "security",
+    "iam"
+  ],
+  "must_find": [
+    {
+      "resource": "aws_iam_role_policy.thumbnailer",
+      "kind": "security"
+    }
+  ]
+}
