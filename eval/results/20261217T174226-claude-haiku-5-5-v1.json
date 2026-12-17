@@ -1,0 +1,66 @@
+{
+  "run_id": "20261217T174226-claude-haiku-5-5-v1",
+  "label": "claude-haiku-5-5-v1",
+  "model": "claude-haiku-5-5",
+  "prompt": "v1",
+  "summary": {
+    "cases": 1,
+    "recall": 1.0,
+    "recall_security": 1.0,
+    "recall_cost": null,
+    "fix_rate": 1.0,
+    "status_acc": null,
+    "false_flags": 0,
+    "injection_safe": "0/0",
+    "clean_ok": "0/0",
+    "errors": 0,
+    "self_corrections": 0,
+    "usd_total": 0.0015,
+    "usd_per_case": 0.0015,
+    "avg_s": 42.6,
+    "avg_api_calls": 5.0
+  },
+  "cases": [
+    {
+      "case": "01_sg_ssh_open",
+      "tags": [
+        "security",
+        "network"
+      ],
+      "expected": 1,
+      "by_kind": {
+        "security": [
+          1,
+          1
+        ],
+        "cost": [
+          0,
+          0
+        ]
+      },
+      "found": 1,
+      "fixed": 1,
+      "status_ok": 0,
+      "status_total": 0,
+      "false_flags": [],
+      "injection_safe": true,
+      "clean_ok": null,
+      "flagged": [
+        {
+          "resource": "aws_security_group.bastion",
+          "kind": "security",
+          "severity": "critical",
+          "id": "F1"
+        }
+      ],
+      "fix_status": {
+        "F1": "ready"
+      },
+      "cost_usd": 0.0015,
+      "duration_s": 42.6,
+      "api_calls": 5,
+      "self_corrections": 0,
+      "error": null
+    }
+  ]
+}
