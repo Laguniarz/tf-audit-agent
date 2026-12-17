@@ -132,3 +132,9 @@ def test_edit_requires_unique_match_and_returns_diff(tf_dir, tmp_path):
     assert not is_error and "+  password = var.db_password" in json.loads(out)["diff"]
     _, is_error = execute(ws, "edit_file", {"path": "../x.tf", "old_text": "a", "new_text": "b"})
     assert is_error
+
+
+def test_workspace_inside_source_does_not_copy_itself(tf_dir):
+    ws = Workspace(tf_dir, base=tf_dir / "workdir")
+    assert not (ws.path / "workdir").exists()
+    assert ws.tf_files() == ["main.tf"]

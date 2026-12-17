@@ -91,6 +91,7 @@ class Agent:
         self.trace = (self.out_dir / "trace.jsonl").open("a", encoding="utf-8")
         self.report = AuditReport(tf_dir=str(tf_dir), model=self.model)
         self.tools = [t for t in TOOLS if self.use_plan or t["name"] != "terraform_plan"]
+        self.original: dict[str, str] = {}
 
     # ---------- infrastruktura ----------
 
@@ -308,7 +309,7 @@ class Agent:
 
     def run(self, progress=print) -> AuditReport:
         start = time.time()
-        original = self.ws.snapshot()
+        original = self.original = self.ws.snapshot()
         try:
             findings = self.triage()
             progress(f"Znalezione problemy: {len(findings)}")
@@ -328,7 +329,8 @@ class Agent:
         return self.report
 
 
-def run_audit(tf_dir: Path, model: str | None = None, demo: bool = False) -> AuditReport:
+def run_audit(tf_dir: Path, model: str | None = None, demo: bool = False,
+              open_pr: bool = False, comment_pr: int | None = None) -> AuditReport:
     if demo:
         raise NotImplementedError("tryb demo powstaje w etapie 5")
     import anthropic
@@ -339,4 +341,17 @@ def run_audit(tf_dir: Path, model: str | None = None, demo: bool = False) -> Aud
     ready = [f for f in report.fixes if f.status == "ready"]
     print(f"\nGotowe do PR: {len(ready)}/{len(report.fixes)} | koszt audytu {report.cost_usd} USD "
           f"| {report.duration_s} s\nWyniki: {agent.out_dir}")
+
+    if open_pr or comment_pr:
+        from . import github
+
+        if not settings.github_token:
+            raise SystemExit("brak GITHUB_TOKEN w środowisku")
+        if comment_pr:
+            print("Komentarz:", github.comment_on_pr(tf_dir, report, comment_pr, settings.github_token))
+        if open_pr and ready:
+            pr = github.open_fix_pr(tf_dir, agent.ws, agent.original, report, settings.github_token)
+            print("Szkic PR:", pr["url"])
+        elif open_pr:
+            print("Brak gotowych poprawek, PR nie powstał.")
     return report

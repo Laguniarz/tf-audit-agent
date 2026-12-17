@@ -16,7 +16,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--demo", action="store_true", help="bez klucza API: zapisany scenariusz modelu")
     p.add_argument("--no-plan", action="store_true", help="bez terraform plan (bez poświadczeń AWS)")
     p.add_argument("--max-findings", type=int, help="ile problemów naprawiać (domyślnie 6)")
-    p.add_argument("--open-pr", action="store_true", help="otwórz szkic PR (od etapu 3)")
+    p.add_argument("--open-pr", action="store_true", help="wypchnij gałąź z poprawkami i otwórz szkic PR")
+    p.add_argument("--comment-pr", type=int, metavar="NR", help="wstaw lub zaktualizuj komentarz-recenzję w PR")
     p.add_argument("--report", type=Path, help="zapisz raport HTML (od etapu 5)")
     args = p.parse_args(argv)
 
@@ -31,7 +32,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from .agent import run_audit  # import po ustawieniu zmiennych: settings czyta je przy imporcie
 
-    run_audit(args.tf_dir.resolve(), model=args.model, demo=args.demo)
+    run_audit(args.tf_dir.resolve(), model=args.model, demo=args.demo,
+              open_pr=args.open_pr, comment_pr=args.comment_pr)
     return 0
 
 

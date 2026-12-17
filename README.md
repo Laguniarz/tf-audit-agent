@@ -20,6 +20,10 @@ make test                 # testy bez API
 make check                # narzędzia bez modelu: skan, validate
 make audit-offline        # agent z modelem, bez AWS
 AWS_PROFILE=tfaudit-readonly make audit   # agent z terraform plan
+.venv/bin/tfaudit ../demo-infra --open-pr # + szkic PR z poprawkami (GITHUB_TOKEN w .env)
 ```
+
+W CI (GitHub Actions) agent komentuje każdy PR zmieniający Terraform i raz w tygodniu otwiera
+szkic PR z poprawkami: zobacz `demo-infra/.github/workflows/tfaudit.yml` i `deploy/github-oidc/`.
 
 Wyniki: `runs/<czas>-<repo>/report.json`, `trace.jsonl`, `final.diff`.

@@ -19,7 +19,12 @@ class Workspace:
         self.source = source.resolve()
         stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S%f")
         self.path = (base / f"{self.source.name}-{stamp}").resolve()
-        shutil.copytree(self.source, self.path, ignore=_IGNORE)
+        def ignore(directory: str, names: list[str]) -> set[str]:
+            skipped = set(_IGNORE(directory, names))
+            # katalog roboczy może leżeć wewnątrz audytowanego repo (np. w CI): nie kopiujemy go w siebie
+            return skipped | {n for n in names if (Path(directory) / n).resolve() == base.resolve()}
+
+        shutil.copytree(self.source, self.path, ignore=ignore)
         self.state_dir = self.path / ".tfaudit"
         self.state_dir.mkdir()
 
