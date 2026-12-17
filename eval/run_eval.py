@@ -173,6 +173,9 @@ def main() -> None:
     if not args.baseline:
         import anthropic
 
+        from dotenv import load_dotenv
+
+        load_dotenv()  # klucz z .env
         client = anthropic.Anthropic()
 
     rows = []
